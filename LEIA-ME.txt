@@ -1,0 +1,34 @@
+COMO MONTAR O SITE
+
+1. Abra o index.html num editor de texto (VS Code ou Bloco de Notas) e procure "EDITE AQUI".
+   Lá você troca tudo:
+   - NOME ........ como você chama ela
+   - MEU_NOME .... o seu nome (aparece na sua flor, nos vales e na assinatura da carta)
+   - MUSICA ...... nome do arquivo de música (ex: "musica.mp3"), coloque ele na pasta do site
+   - ABERTURA .... as frases que aparecem uma por uma antes de ela entrar
+   - MINHA ....... o SEU recado: é a flor dourada do meio, que só abre depois de todas as
+                   outras e aparece em tela cheia. Pode ter vídeo também.
+   - RECADOS ..... as outras pessoas (cada uma vira uma flor)
+   - FALTA_UMA ... a mensagem que aparece quando só falta a sua flor
+   - FRASES ...... frases do dia
+   - FOTOS ....... o varal de fotos (arquivo + legenda)
+   - MOTIVOS ..... as estrelinhas do pote "Coisas que a gente ama em você"
+   - VALES ....... os vales/cupons
+   - CARTA ....... a carta final (ela abre um envelope com selo pra ler)
+
+2. Vídeos: coloque os arquivos na pasta "videos" com o mesmo nome que está no recado
+   (ex: videos/ana.mp4, e o seu: videos/eu.mp4). Se a pessoa não tiver vídeo, apague o
+   trecho  , video:"..."  dela.
+   Dica: peça para gravarem com o celular em pé, de 15 a 60 segundos.
+   Se algum vídeo for muito pesado (mais de 50 MB), dá para subir no YouTube como
+   "Não listado" e usar  youtube:"CODIGO"  em vez de  video:"..."
+
+3. Fotos: crie uma pasta "fotos" e coloque as imagens com o nome usado no código
+   (ex: fotos/1.jpg). Se uma foto não existir, aparece uma flor desenhada no lugar.
+
+4. Para testar: abra o index.html no navegador.
+
+5. Antes de mandar, apague a linha "Rascunho com nomes e recados de exemplo." no fim do index.html.
+
+6. Para mandar para ela: entre em https://app.netlify.com/drop e arraste a pasta inteira
+   (index.html + pastas videos e fotos + musica.mp3). Ele gera um link pronto para enviar.
