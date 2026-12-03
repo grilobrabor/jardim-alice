@@ -159,6 +159,17 @@ button:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
 .spBtns.on{opacity:1;transform:none}
 .spFrom{font-family:Caveat,cursive;font-size:30px;color:var(--gold);margin:22px 0 0}
 .spX{position:absolute;top:16px;right:16px;width:48px;padding:0}
+/* cadeado da flor dourada */
+.lockOv{z-index:78}
+.lockOv .lkStar{width:min(150px,38vw);height:auto;overflow:visible;display:block;margin:0 auto 18px;filter:drop-shadow(0 0 26px rgba(243,211,139,.55))}
+.lockOv p.dica{color:var(--soft);margin:6px auto 26px;max-width:420px;font-size:17px;line-height:1.5}
+.lkForm{display:flex;flex-direction:column;align-items:center;gap:16px}
+.lkIn{font:600 clamp(30px,8vw,40px)/1 "Cormorant Garamond",serif;letter-spacing:.12em;text-align:center;width:min(300px,82vw);padding:14px 10px;border-radius:18px;border:1.5px solid rgba(243,211,139,.55);background:rgba(243,211,139,.06);color:#fff3df;outline:none;transition:border-color .3s,box-shadow .3s}
+.lkIn::placeholder{color:rgba(243,211,139,.35)}
+.lkIn:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(243,211,139,.15),0 0 34px -6px rgba(243,211,139,.6)}
+.lkIn.err{animation:shake .5s;border-color:var(--rose)}
+.lkErr{min-height:1.4em;color:var(--rose);font-weight:700;margin:0}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
 
 /* player */
 .modal{position:fixed;inset:0;z-index:90;background:rgba(5,5,22,.9);display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
@@ -382,6 +393,21 @@ footer button{margin-bottom:20px}
 
 <button class="music" id="music" hidden aria-label="Pausar música"><i></i><i></i><i></i></button>
 
+<div class="spOv lockOv" id="lockOv" role="dialog" aria-modal="true" aria-labelledby="lkT">
+  <button class="spX" id="lkClose" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div class="spIn">
+    <svg class="lkStar" id="lkStar" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+    <p class="kicker">Uma flor com segredo</p>
+    <h2 id="lkT">Essa só abre com <em>a nossa data</em></h2>
+    <p class="dica" id="lkDica"></p>
+    <form class="lkForm" id="lkForm" autocomplete="off">
+      <input class="lkIn" id="lkIn" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" aria-label="Data no formato dia, mês e ano">
+      <p class="lkErr" id="lkErr" aria-live="polite"></p>
+      <button class="prime" type="submit">Abrir a flor</button>
+    </form>
+  </div>
+</div>
+
 <div class="spOv" id="special" role="dialog" aria-modal="true" aria-labelledby="spT">
   <button class="spX" id="spClose" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <div class="spIn">
@@ -447,7 +473,10 @@ const RECADOS = [
 ];
 
 /* Aparece quando ela abre todas as flores menos a sua */
-const FALTA_UMA = "Viu quanta gente? Agora só falta uma: a dourada, lá no meio. Essa é a minha.";
+/* a flor dourada só abre com essa data (dia/mês/ano). Deixe "" para não pedir senha */
+const SENHA_DATA = "05/08/2025";
+const SENHA_DICA = "O dia em que tudo começou. Só você e eu sabemos.";
+const FALTA_UMA ="Viu quanta gente? Agora só falta uma: a dourada, lá no meio. Essa é a minha.";
 
 const FRASES = [
   "Você não precisa estar bem o tempo todo pra ser amada.",
@@ -817,8 +846,61 @@ function trySpecial() {
     setNote({mine: true, de: "Essa é a minha", rel: "a flor mais especial", txt: `Essa flor só abre por último. Abre as outras primeiro, ainda ${left === 1 ? "falta 1" : "faltam " + left}.`, color: "#f3d38b", vid: -1});
     return;
   }
+  if (!destravada) return openLock();
   openSpecial();
 }
+
+/* ---------- cadeado: a data ---------- */
+const soDig = s => String(s).replace(/\D/g, "");
+let destravada = !soDig(SENHA_DATA);
+let lkErros = 0;
+function dataOk(v) {
+  const alvo = soDig(SENHA_DATA);                       // 05082025
+  const p = String(v).split(/\D+/).filter(Boolean);
+  let d = soDig(v);
+  if (p.length === 3) d = p[0].padStart(2, "0") + p[1].padStart(2, "0") + (p[2].length === 2 ? "20" + p[2] : p[2]);
+  else if (d.length === 6) d = d.slice(0, 4) + "20" + d.slice(4);
+  return d === alvo;
+}
+function openLock() {
+  $("lkStar").innerHTML = `<circle r="100" fill="url(#hS)" class="glow"/>${budStar(60)}`;
+  $("lkDica").textContent = SENHA_DICA;
+  $("lkErr").textContent = ""; $("lkIn").value = ""; $("lkIn").classList.remove("err");
+  $("lockOv").classList.add("show"); document.body.classList.add("lock");
+  setTimeout(() => $("lkIn").focus(), 350);
+}
+function closeLock() {
+  $("lockOv").classList.remove("show");
+  if (!$("special").classList.contains("show")) document.body.classList.remove("lock");
+}
+$("lkIn").addEventListener("input", e => {
+  const el = e.target;
+  $("lkErr").textContent = ""; el.classList.remove("err");
+  if (e.inputType && e.inputType.startsWith("delete")) return;
+  /* monta dd/mm/aaaa sozinho, mas respeita se ela digitar a barra */
+  let p = el.value.replace(/[^\d/]/g, "").replace(/\/+/g, "/").split("/");
+  if (p.length === 1 && p[0].length > 2) p = [p[0].slice(0, 2), p[0].slice(2)];
+  if (p.length === 2 && p[1].length > 2) p = [p[0], p[1].slice(0, 2), p[1].slice(2)];
+  p = p.slice(0, 3); if (p[2]) p[2] = p[2].slice(0, 4);
+  let v = p.join("/");
+  if (e.data && /\d/.test(e.data) && p.length < 3 && p[p.length - 1].length === 2) v += "/";
+  el.value = v;
+});
+$("lkForm").onsubmit = e => {
+  e.preventDefault();
+  const el = $("lkIn");
+  if (dataOk(el.value)) {
+    destravada = true;
+    closeLock();
+    setTimeout(openSpecial, RM ? 0 : 450);
+    return;
+  }
+  lkErros++;
+  el.classList.remove("err"); void el.offsetWidth; el.classList.add("err");
+  $("lkErr").textContent = !soDig(el.value) ? "Digite a data primeiro 🙂" : lkErros < 3 ? "Hmm, não é essa… tenta de novo" : "Pensa bem… o dia em que tudo começou ✦";
+  el.select();
+};
+$("lkClose").onclick = closeLock;
 function updateCount() {
   const all = opened.size === n;
   $("count").textContent = mineOpen ? "Seu jardim floresceu inteiro ✦" : all ? "Só falta a flor dourada" : `${opened.size} de ${n} flores abertas`;
@@ -879,10 +961,13 @@ updateCount();
 
 
 let vcur = -1;
-function openVid(v) {
+function openVid(v, dir = 1) {
   if (v < 0 || !vids.length) return;
+  v = (v + vids.length) % vids.length;
+  /* o meu vídeo só aparece depois da data certa */
+  if (vids[v].mine && !destravada) { if (vids.length === 1) return; v = (v + dir + vids.length) % vids.length; }
   if (audio && !audio.paused) { musicWas = true; setMusic(false); }
-  vcur = (v + vids.length) % vids.length;
+  vcur = v;
   const r = vids[vcur];
   $("pName").textContent = r.de;
   const sc = $("screen");
@@ -903,16 +988,17 @@ function closeVid() {
   if (musicWas) { musicWas = false; setMusic(true); }
 }
 $("pClose").onclick = closeVid;
-$("pPrev").onclick = () => openVid(vcur - 1);
+$("pPrev").onclick = () => openVid(vcur - 1, -1);
 $("pNext").onclick = () => openVid(vcur + 1);
 $("modal").onclick = e => { if (e.target === $("modal")) closeVid(); };
 document.addEventListener("keydown", e => {
   if ($("modal").classList.contains("show")) {
     if (e.key === "Escape") closeVid();
     if (e.key === "ArrowRight") openVid(vcur + 1);
-    if (e.key === "ArrowLeft") openVid(vcur - 1);
+    if (e.key === "ArrowLeft") openVid(vcur - 1, -1);
     return;
   }
+  if ($("lockOv").classList.contains("show")) { if (e.key === "Escape") closeLock(); return; }
   if ($("special").classList.contains("show")) { if (e.key === "Escape") closeSpecial(); return; }
   if (!$("intro").classList.contains("gone")) return;
   if (e.target.closest && e.target.closest(".fl,.varal")) return;
