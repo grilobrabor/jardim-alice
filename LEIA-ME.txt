@@ -8,7 +8,7 @@ COMO MONTAR O SITE
    - ABERTURA .... as frases que aparecem uma por uma antes de ela entrar
    - MINHA ....... o SEU recado: é a flor dourada do meio, que só abre depois de todas as
                    outras e aparece em tela cheia. Pode ter vídeo também.
-   - SENHA_DATA .. a data que ela precisa digitar pra abrir a flor dourada (ex: "05/08/2025").
+   - SENHA_DATA .. a data que ela precisa digitar pra abrir a flor dourada (ex: "08/05/2025").
                    Deixe "" se não quiser senha. SENHA_DICA é a dica que aparece embaixo.
    - RECADOS .....as outras pessoas (cada uma vira uma flor)
    - FALTA_UMA ... a mensagem que aparece quando só falta a sua flor
