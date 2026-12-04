@@ -711,9 +711,14 @@ for (let i = 0; i < (narrow ? 7 : 11); i++) {
   ffs += `<g><animateMotion dur="${(8 + rnd()*8).toFixed(1)}s" begin="${(-rnd()*8).toFixed(1)}s" repeatCount="indefinite" path="M${x0.toFixed(0)} ${y0.toFixed(0)} a${rx.toFixed(0)} ${ry.toFixed(0)} 0 1 1 1 0z"/><g class="blink" style="animation-delay:${(-rnd()*2.4).toFixed(1)}s"><circle r="11" fill="url(#ffg)"/><circle r="1.8" fill="#fffbe6"/></g></g>`;
 }
 /* posições: amigos dos dois lados, a flor dourada no meio */
-const m = narrow ? 44 : 78, gap = narrow ? 62 : 120, nl = Math.ceil(n / 2), nr = n - nl;
+const m = narrow ? 44 : 78, gap = narrow ? 82 : 130, nl = Math.ceil(n / 2), nr = n - nl;
 const xs = [...spread(nl, m, W/2 - gap), ...spread(nr, W/2 + gap, W - m)];
-pos = RECADOS.map((_, i) => ({x: xs[i], base: 505 - (i % 2) * 8, h: narrow ? (i % 2 ? 270 : 170) + (i % 3) * 12 : 180 + [40, 0, 70, 20, 55, 5, 80, 30][i % 8]}));
+pos = RECADOS.map((_, i) => {
+  let h = narrow ? (i % 2 ? 270 : 170) + (i % 3) * 12 : 180 + [40, 0, 70, 20, 55, 5, 80, 30][i % 8];
+  /* perto da dourada as flores ficam baixinhas, pra não encostar nela */
+  if (Math.abs(xs[i] - W/2) < (narrow ? 140 : 200)) h = Math.min(h, narrow ? 175 : 190);
+  return {x: xs[i], base: 505 - (i % 2) * 8, h};
+});
 SP = {x: W/2, base: 508, h: narrow ? 320 : 300, r: narrow ? 50 : 56};
 const rr = narrow ? 36 : 40;
 const lvf = (x, bend) => (yy, s) => `<path d="M${x + bend*.3} ${yy} q${s*30} -4 ${s*48} -34 q${-s*30} 2 ${-s*48} 34z" fill="${s>0?"#3e8f86":"#4ea595"}"/><path d="M${x + bend*.3} ${yy} q${s*24} -10 ${s*40} -28" stroke="#2c7068" stroke-width="1.4" fill="none"/>`;
