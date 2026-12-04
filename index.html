@@ -159,6 +159,8 @@ button:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
 .spBtns.on{opacity:1;transform:none}
 .spFrom{font-family:Caveat,cursive;font-size:30px;color:var(--gold);margin:22px 0 0}
 .spX{position:absolute;top:16px;right:16px;width:48px;padding:0}
+.toast{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));z-index:70;width:max-content;max-width:min(420px,88vw);padding:14px 22px;border-radius:18px;background:rgba(26,22,70,.92);border:1px solid var(--line);color:#fff3df;font-weight:700;font-size:16px;line-height:1.4;text-align:center;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,16px);transition:opacity .4s,transform .4s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 /* cadeado da flor dourada */
 .lockOv{z-index:78}
 .lockOv .lkStar{width:min(150px,38vw);height:auto;overflow:visible;display:block;margin:0 auto 18px;filter:drop-shadow(0 0 26px rgba(243,211,139,.55))}
@@ -393,6 +395,8 @@ footer button{margin-bottom:20px}
 
 <button class="music" id="music" hidden aria-label="Pausar música"><i></i><i></i><i></i></button>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="spOv lockOv" id="lockOv" role="dialog" aria-modal="true" aria-labelledby="lkT">
   <button class="spX" id="lkClose" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <div class="spIn">
@@ -464,19 +468,16 @@ const MINHA = {
    foto    → (opcional) uma foto na pasta "fotos" que aparece como polaroid no recado */
 const RECADOS = [
   {de:"Ju", rel:"amiga", txt:"", video:"videos/ju.mp4"},
-  {de:"Pedro", rel:"o palhaço do grupo", txt:"Você é a pessoa que faz todo mundo rir, mesmo quando tá cansada. A gente vê, e a gente tá aqui.", video:"videos/pedro.mp4"},
-  {de:"Júlia", rel:"vizinha e confidente", txt:"Me chama a qualquer hora. Sério. Até às 3 da manhã pra falar besteira."},
-  {de:"Gabi", rel:"parceira de ônibus", txt:"Desde o primeiro ano você é minha pessoa favorita pra dividir fone.", video:"videos/gabi.mp4"},
-  {de:"Rafa", rel:"colega de sala", txt:"Você me ajudou a passar em cálculo. Agora é minha vez de te ajudar no que precisar."},
-  {de:"Bia", rel:"prima", txt:"Sinto sua falta quando você some. Não precisa estar bem pra aparecer, só aparece.", video:"videos/bia.mp4"},
-  {de:"Mãe", rel:"quem te conhece desde sempre", txt:"Filha, você é a minha flor preferida. Sempre vai ter colo aqui.", video:"videos/mae.mp4"}
+  /* quando chegar o vídeo de mais alguém, copie a linha da Ju aqui embaixo e troque nome e arquivo. Ex:
+  {de:"Pedro", rel:"amigo", txt:"", video:"videos/pedro.mp4"},
+  */
 ];
 
 /* Aparece quando ela abre todas as flores menos a sua */
 /* a flor dourada só abre com essa data (dia/mês/ano). Deixe "" para não pedir senha */
 const SENHA_DATA = "08/05/2025";
 const SENHA_DICA = "O dia em que tudo começou. Só você e eu sabemos.";
-const FALTA_UMA ="Viu quanta gente? Agora só falta uma: a dourada, lá no meio. Essa é a minha.";
+const FALTA_UMA ="Agora só falta uma: a dourada, lá no meio. Essa é a minha.";
 
 const FRASES = [
   "Você não precisa estar bem o tempo todo pra ser amada.",
@@ -839,11 +840,18 @@ function becomeReady() {
   setNote({mine: true, de: "Falta só uma", rel: "a flor dourada, lá no meio", txt: FALTA_UMA, color: "#f3d38b", vid: -1});
   updateCount();
 }
+function toast(t) {
+  const el = $("toast");
+  el.textContent = t; el.classList.add("on");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 4200);
+}
 function trySpecial() {
   if (opened.size < n) {
     const left = n - opened.size;
     $("fS").classList.remove("wig"); void $("fS").getBoundingClientRect(); $("fS").classList.add("wig");
-    setNote({mine: true, de: "Essa é a minha", rel: "a flor mais especial", txt: `Essa flor só abre por último. Abre as outras primeiro, ainda ${left === 1 ? "falta 1" : "faltam " + left}.`, color: "#f3d38b", vid: -1});
+    const aviso = `Essa flor só abre por último. Abre as outras primeiro, ainda ${left === 1 ? "falta 1" : "faltam " + left}.`;
+    setNote({mine: true, de: "Essa é a minha", rel: "a flor mais especial", txt: aviso, color: "#f3d38b", vid: -1});
+    if (SO_JARDIM) toast(aviso + " ✦");
     return;
   }
   if (!destravada) return openLock();
@@ -986,6 +994,7 @@ function closeVid() {
   $("modal").classList.remove("show"); $("screen").innerHTML = "";
   if (!$("special").classList.contains("show")) document.body.classList.remove("lock");
   if (musicWas) { musicWas = false; setMusic(true); }
+  if (SO_JARDIM && opened.size === n && !mineOpen) setTimeout(() => toast(FALTA_UMA), 500);
 }
 $("pClose").onclick = closeVid;
 $("pPrev").onclick = () => openVid(vcur - 1, -1);
